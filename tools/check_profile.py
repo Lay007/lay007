@@ -18,7 +18,7 @@ README = ROOT / "README.md"
 LINK_RE = re.compile(r"!?(?:\[[^\]]*\])\(([^)]+)\)")
 REQUIRED_LINK_FRAGMENTS = (
     "github.com/Lay007/zynq-sdr-course",
-    "github.com/Lay007/zynq-lora-phy-positioning",
+    "github.com/Lay007/zynq-lora-phy",
     "github.com/Lay007/cpp-dsp-showcase",
     "lay007.github.io",
     "linkedin.com/in/alexander-lyubko-dsp",
