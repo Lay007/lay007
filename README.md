@@ -26,6 +26,10 @@ I help R&D teams turn DSP and communication algorithms into verified C++ impleme
 
 For focused R&D, consulting, or technical review work, contact me via [email](mailto:laymob@gmail.com) or [LinkedIn](https://linkedin.com/in/alexander-lyubko-dsp).
 
+## Upstream open-source contributions
+
+- **[Verilator PR #9019](https://github.com/verilator/verilator/pull/9019)** (merged November 5, 2026) — fixed false `UNUSEDSIGNAL` warnings for SystemVerilog class members, preserving per-bit diagnostics for partial and nested packed selections. Accepted after maintainer review, regression CI, and RTLMeter validation.
+
 ## Flagship projects
 
 ### [cpp-dsp-showcase](https://github.com/Lay007/cpp-dsp-showcase)
