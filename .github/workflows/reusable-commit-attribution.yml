@@ -1,0 +1,47 @@
+name: Reusable commit attribution guard
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  attribution:
+    name: Check commit attribution
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+
+    steps:
+      - name: Checkout caller history
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Checkout pinned verifier
+        uses: actions/checkout@v7
+        with:
+          repository: Lay007/lay007
+          ref: 281f714f51c93ba1d9a87d99611e7a1edb035f7a
+          path: .commit-attribution-guard
+          persist-credentials: false
+
+      - name: Verify new commits
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          CURRENT_SHA: ${{ github.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            revision_range="$PR_BASE_SHA..$PR_HEAD_SHA"
+          elif [[ -n "$BEFORE_SHA" && "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]]; then
+            revision_range="$BEFORE_SHA..$CURRENT_SHA"
+          else
+            revision_range="$CURRENT_SHA^!"
+          fi
+          python3 .commit-attribution-guard/tools/check_commit_attribution.py --range "$revision_range"
