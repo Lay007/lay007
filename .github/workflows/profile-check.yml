@@ -7,6 +7,7 @@ on:
       - "assets/**"
       - "docs/**"
       - "tools/**"
+      - "tests/**"
       - ".github/workflows/profile-check.yml"
   pull_request:
     paths:
@@ -14,6 +15,7 @@ on:
       - "assets/**"
       - "docs/**"
       - "tools/**"
+      - "tests/**"
       - ".github/workflows/profile-check.yml"
   schedule:
     - cron: "17 6 * * 1"
@@ -43,6 +45,9 @@ jobs:
 
       - name: Validate README and local assets
         run: python tools/check_profile.py
+
+      - name: Test attribution guard
+        run: python -m unittest discover -s tests -p "test_commit_attribution.py" -v
 
       - name: Check external links
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
