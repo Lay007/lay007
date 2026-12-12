@@ -89,48 +89,36 @@ def request_url(url: str, timeout: float = 12.0) -> tuple[str, str | None]:
         "Accept": "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8",
     }
 
-    for attempt in range(2):
+    method = "HEAD"
+    attempt = 0
+    while True:
+        request = urllib.request.Request(url, headers=headers, method=method)
         try:
-            request = urllib.request.Request(url, headers=headers, method="HEAD")
             with urllib.request.urlopen(request, timeout=timeout) as response:
                 code = response.getcode()
                 if 200 <= code < 400:
                     return "ok", None
-                return "error", f"HTTP {code}"
         except urllib.error.HTTPError as exc:
-            if exc.code in (405, 501):
-                try:
-                    request = urllib.request.Request(url, headers=headers, method="GET")
-                    with urllib.request.urlopen(request, timeout=timeout) as response:
-                        code = response.getcode()
-                        if 200 <= code < 400:
-                            return "ok", None
-                        return "error", f"HTTP {code}"
-                except urllib.error.HTTPError as get_exc:
-                    if get_exc.code in (401, 403, 429):
-                        return "warning", f"HTTP {get_exc.code} (access/rate limited)"
-                    return "error", f"HTTP {get_exc.code}"
-                except urllib.error.URLError as get_exc:
-                    if attempt == 0:
-                        time.sleep(1.0)
-                        continue
-                    return "error", str(get_exc.reason)
-
-            if exc.code in (401, 403, 429):
-                return "warning", f"HTTP {exc.code} (access/rate limited)"
-            return "error", f"HTTP {exc.code}"
-        except urllib.error.URLError as exc:
-            if attempt == 0:
-                time.sleep(1.0)
+            code = exc.code
+            exc.close()
+            if method == "HEAD" and code in (405, 501):
+                method = "GET"
                 continue
-            return "error", str(exc.reason)
-        except TimeoutError:
-            if attempt == 0:
-                time.sleep(1.0)
-                continue
-            return "error", "timeout"
+        except (urllib.error.URLError, TimeoutError) as exc:
+            if attempt == 2:
+                return "error", str(exc)
+            attempt += 1
+            time.sleep(1)
+            continue
 
-    return "error", "unknown network error"
+        if code in (401, 403, 429):
+            return "warning", f"HTTP {code} (access/rate limited)"
+        if code not in (502, 503, 504):
+            return "error", f"HTTP {code}"
+        if attempt == 2:
+            return "warning", f"HTTP {code} (temporarily unavailable)"
+        attempt += 1
+        time.sleep(1)
 
 
 def check_external(targets: list[str]) -> tuple[list[str], list[str]]:
