@@ -50,6 +50,10 @@ The implementation includes continuous-IQ acquisition, LoRa decoding, BER/PER ev
 
 The next research milestones are controlled delay calibration, inter-receiver synchronization and synchronized multi-receiver TDoA; the repository does not yet claim calibrated hardware positioning.
 
+### [embedded-dsp](https://github.com/Lay007/embedded-dsp)
+
+On the STM32F767, I checked a 31-tap CMSIS-DSP FIR against an independent convolution of recorded ADC samples. All 12,288 outputs passed in the baseline run at 48 kHz. The [measurement report](https://github.com/Lay007/embedded-dsp/blob/main/experiments/003_dac_adc/results/README.md) also documents why a later run with an oscilloscope connected was rejected.
+
 ## Start here
 
 | Repository | What it demonstrates |
